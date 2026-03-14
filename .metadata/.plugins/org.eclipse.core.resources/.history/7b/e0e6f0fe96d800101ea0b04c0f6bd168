@@ -1,0 +1,143 @@
+import java.util.Scanner;
+import java.util.Random;
+
+public class GuessTheWord {
+
+    /*-----------------------------------------------------------
+     * Program: Guess the Word – Event Mode
+     * Author: Your Name
+     * Course: ICS3U
+     * Date: Dec 2025
+     * Description:
+     * A word guessing game where the user selects an event.
+     * Each event has different difficulty rules based on
+     * number of attempts. Words are simple food items
+     * under five letters.
+     *----------------------------------------------------------*/
+
+    // Selects a random word from an array
+    public static String pickRandomWord(String[] words) {
+        Random rand = new Random();
+        return words[rand.nextInt(words.length)];
+    }
+
+    // Creates hidden word using underscores
+    public static String createHiddenWord(String word) {
+        String hidden = "";
+        for (int i = 0; i < word.length(); i++) {
+            hidden += "_";
+        }
+        return hidden;
+    }
+
+    // Updates hidden word when a correct letter is guessed
+    public static String updateHiddenWord(String word, String hidden, char guess) {
+        char[] result = hidden.toCharArray();
+        for (int i = 0; i < word.length(); i++) {
+            if (word.charAt(i) == guess) {
+                result[i] = guess;
+            }
+        }
+        return new String(result);
+    }
+
+    // Checks if the guessed letter exists in the word
+    public static boolean checkLetter(String word, char guess) {
+        return word.indexOf(guess) != -1;
+    }
+
+    // Checks if the entire word has been guessed
+    public static boolean isWordGuessed(String hidden) {
+        return !hidden.contains("_");
+    }
+
+    public static void main(String[] args) {
+
+        Scanner input = new Scanner(System.in);
+
+        // Word lists (food / fruits under 5 letters)
+        String[] easyWords = {"apple", "mango", "berry", "lemon"};
+        String[] mediumWords = {"rice", "corn", "pear", "bean"};
+        String[] hardWords = {"kiwi", "plum", "fig", "okra"};
+
+        System.out.println("=================================");
+        System.out.println("   GUESS THE WORD – EVENT MODE");
+        System.out.println("=================================");
+        System.out.println("1. Snack Time (Easy)");
+        System.out.println("2. Chef’s Trial (Medium)");
+        System.out.println("3. Final Bite (Hard)");
+        System.out.print("Choose an event (1–3): ");
+
+        int choice = input.nextInt();
+        input.nextLine(); // clear input buffer
+
+        String secretWord = "";
+        int attemptsLeft = 0;
+
+        // Event selection and rules
+        if (choice == 1) {
+            secretWord = pickRandomWord(easyWords);
+            attemptsLeft = 7;
+            System.out.println("\nEvent Selected: Snack Time");
+            System.out.println("Rule: Easy mode with 7 attempts.\n");
+
+        } else if (choice == 2) {
+            secretWord = pickRandomWord(mediumWords);
+            attemptsLeft = 5;
+            System.out.println("\nEvent Selected: Chef’s Trial");
+            System.out.println("Rule: Medium difficulty with 5 attempts.\n");
+
+        } else if (choice == 3) {
+            secretWord = pickRandomWord(hardWords);
+            attemptsLeft = 3;
+            System.out.println("\nEvent Selected: Final Bite");
+            System.out.println("Rule: Hard mode with only 3 attempts.\n");
+
+        } else {
+            System.out.println("Invalid choice. Program ended.");
+            input.close();
+            return;
+        }
+
+        String hiddenWord = createHiddenWord(secretWord);
+        String guessedLetters = "";
+
+        // Main game loop
+        while (attemptsLeft > 0 && !isWordGuessed(hiddenWord)) {
+
+            System.out.println("Word: " + hiddenWord);
+            System.out.println("Guessed letters: " + guessedLetters);
+            System.out.println("Attempts left: " + attemptsLeft);
+            System.out.print("Enter a letter: ");
+
+            char guess = input.next().toLowerCase().charAt(0);
+
+            if (guessedLetters.indexOf(guess) != -1) {
+                System.out.println("You already guessed that letter.\n");
+                continue;
+            }
+
+            guessedLetters += guess + " ";
+
+            if (checkLetter(secretWord, guess)) {
+                hiddenWord = updateHiddenWord(secretWord, hiddenWord, guess);
+                System.out.println("Correct!\n");
+            } else {
+                attemptsLeft--;
+                System.out.println("Wrong guess!\n");
+            }
+        }
+
+        // Game result
+        if (isWordGuessed(hiddenWord)) {
+            System.out.println("🎉 YOU WIN!");
+            System.out.println("The word was: " + secretWord);
+        } else {
+            System.out.println("💀 GAME OVER");
+            System.out.println("The word was: " + secretWord);
+        }
+
+        input.close();
+    }
+}
+
